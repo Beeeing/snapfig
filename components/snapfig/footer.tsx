@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { Twitter, Instagram, Facebook } from "lucide-react"
+import { Music } from "lucide-react"
 
 const navLinks = [
   { href: "#value-props", label: "SnapFigの特徴" },
@@ -12,9 +12,9 @@ const navLinks = [
 ]
 
 const legalLinks = [
-    { href: "#", label: "プライバシーポリシー" },
-    { href: "#", label: "特定商取引法に基づく表記" },
-    { href: "#", label: "利用規約" },
+    { href: "/privacy", label: "プライバシーポリシー" },
+    { href: "/commercial-law", label: "特定商取引法に基づく表記" },
+    { href: "/terms", label: "利用規約" },
 ]
 
 export default function Footer() {
@@ -72,9 +72,9 @@ export default function Footer() {
             <ul className="space-y-2 sm:space-y-3">
               {legalLinks.map(link => (
                 <li key={link.href}>
-                  <a href={link.href} className="hover:text-brand-lime transition-colors text-sm sm:text-base block py-1">
+                  <Link href={link.href} className="hover:text-brand-lime transition-colors text-sm sm:text-base block py-1">
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -85,13 +85,8 @@ export default function Footer() {
             <h3 className="font-semibold text-white tracking-wider text-sm sm:text-base mb-3 sm:mb-4">フォローする</h3>
             <div className="flex space-x-3 sm:space-x-4">
               <a href="#" className="text-gray-400 hover:text-brand-lime transition-colors p-1">
-                <Twitter size={20} className="sm:w-6 sm:h-6" />
-              </a>
-              <a href="#" className="text-gray-400 hover:text-brand-lime transition-colors p-1">
-                <Instagram size={20} className="sm:w-6 sm:h-6" />
-              </a>
-              <a href="#" className="text-gray-400 hover:text-brand-lime transition-colors p-1">
-                <Facebook size={20} className="sm:w-6 sm:h-6" />
+                <Music size={20} className="sm:w-6 sm:h-6" />
+                <span className="sr-only">TikTok</span>
               </a>
             </div>
           </div>

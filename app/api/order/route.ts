@@ -1,10 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
 
-const resend = new Resend(process.env.RESEND_API_KEY)
+const resend = new Resend(process.env.RESEND_API_KEY || 'dummy-key-for-build')
 
 export async function POST(request: NextRequest) {
   try {
+    // Check if required environment variables are set
+    if (!process.env.RESEND_API_KEY || process.env.RESEND_API_KEY === 'dummy-key-for-build') {
+      return NextResponse.json(
+        { error: 'メール機能が設定されていません。管理者にお問い合わせください。' },
+        { status: 500 }
+      )
+    }
+
     const formData = await request.formData()
     
     const name = formData.get('name') as string
@@ -114,15 +122,19 @@ export async function POST(request: NextRequest) {
     `
 
     // Send customer confirmation email
-    await resend.emails.send({
+    console.log('Sending customer email to:', email)
+    console.log('From email:', process.env.RESEND_FROM_EMAIL || 'noreply@yourdomain.com')
+    const customerEmailResult = await resend.emails.send({
       from: process.env.RESEND_FROM_EMAIL || 'noreply@yourdomain.com',
       to: email,
       subject: 'SnapFig ご注文確認',
       html: customerEmailHtml,
     })
+    console.log('Customer email result:', customerEmailResult)
 
     // Send admin notification email with photo attachment
-    await resend.emails.send({
+    console.log('Sending admin email to:', process.env.ADMIN_EMAIL || 'admin@yourdomain.com')
+    const adminEmailResult = await resend.emails.send({
       from: process.env.RESEND_FROM_EMAIL || 'noreply@yourdomain.com',
       to: process.env.ADMIN_EMAIL || 'admin@yourdomain.com',
       subject: `新しいSnapFig注文 - ${name}様`,
@@ -134,6 +146,7 @@ export async function POST(request: NextRequest) {
         },
       ],
     })
+    console.log('Admin email result:', adminEmailResult)
 
     return NextResponse.json({ 
       success: true, 
@@ -142,6 +155,13 @@ export async function POST(request: NextRequest) {
 
   } catch (error) {
     console.error('Order submission error:', error)
+    
+    // より詳細なエラー情報をログに出力
+    if (error instanceof Error) {
+      console.error('Error message:', error.message)
+      console.error('Error stack:', error.stack)
+    }
+    
     return NextResponse.json(
       { error: 'メールの送信に失敗しました。しばらく時間をおいて再度お試しください。' },
       { status: 500 }
